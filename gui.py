@@ -107,7 +107,6 @@ class App(tk.Frame):
             ])
 
     def _rewrite_history(self):
-        """Перезаписывает history.csv целиком — нужно после правки записи."""
         with open(HISTORY_FILE, "w", newline="", encoding="utf-8-sig") as f:
             w = csv.writer(f)
             for item in self._history_cache:
@@ -117,8 +116,7 @@ class App(tk.Frame):
                     item["human_sent"], item["human_topic"],
                 ])
 
-    def _save_correction(self, text: str, human_sent: str):
-        """Сохраняет исправленный пример в corrections.csv (не спам)."""
+    def _save_correction(self, text: str, human_sent: str, human_topic: str):
         if human_sent == "спам":
             return
         sent_to_id = {"нейтральная": 0, "позитивная": 1, "негативная": 2}
@@ -129,7 +127,7 @@ class App(tk.Frame):
         if not clean.strip():
             return
         with open(CORRECTIONS_FILE, "a", newline="", encoding="utf-8-sig") as f:
-            csv.writer(f).writerow([clean, label])
+            csv.writer(f).writerow([clean, label, human_topic])
 
     # ============================================================
     # Построение UI
@@ -671,7 +669,7 @@ class App(tk.Frame):
             item["human_sent"]  = sent_var.get()
             item["human_topic"] = topic_var.get()
             self._rewrite_history()
-            self._save_correction(item["text"], item["human_sent"])
+            self._save_correction(item["text"], item["human_sent"], item["human_topic"])
             self._refresh_history_panel()
             self._detail_bar.config(bg=SENTIMENT_COLOR.get(item["human_sent"], C_MUTED))
             lbl_saved.config(text="✓ Сохранено")
